@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aura Core v2 - Orchestration Dashboard</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0f172a; color: #e2e8f0; }
+        .container { max-width: 1400px; margin: 0 auto; padding: 20px; }
+        header { background: #1e293b; padding: 20px; border-radius: 12px; margin-bottom: 20px; }
+        h1 { font-size: 24px; color: #60a5fa; }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; margin-bottom: 20px; }
+        .stat-card { background: #1e293b; padding: 20px; border-radius: 12px; border-left: 4px solid #60a5fa; }
+        .stat-value { font-size: 32px; font-weight: bold; color: #60a5fa; }
+        .stat-label { font-size: 14px; color: #94a3b8; margin-top: 4px; }
+        .section { background: #1e293b; padding: 20px; border-radius: 12px; margin-bottom: 20px; }
+        .section h2 { font-size: 18px; margin-bottom: 16px; color: #94a3b8; }
+        .orchestration-item { background: #0f172a; padding: 12px; border-radius: 8px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+        .status-badge { padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+        .status-success { background: #166534; color: #86efac; }
+        .status-running { background: #854d0e; color: #fde047; }
+        .status-failed { background: #991b1b; color: #fca5a5; }
+        .log-entry { font-family: monospace; font-size: 12px; padding: 8px; background: #0f172a; border-radius: 4px; margin-bottom: 4px; }
+        .websocket-status { position: fixed; top: 20px; right: 20px; padding: 8px 16px; border-radius: 20px; font-size: 12px; }
+        .ws-connected { background: #166534; color: #86efac; }
+        .ws-disconnected { background: #991b1b; color: #fca5a5; }
+    </style>
+</head>
+<body>
+    <div class="websocket-status ws-disconnected" id="ws-status">WebSocket: Disconnected</div>
+    
+    <div class="container">
+        <header>
+            <h1>Aura Core v2 - Orchestration Dashboard</h1>
+            <p style="color: #94a3b8; margin-top: 8px;">Real-time monitoring of deliberative multi-agent orchestration</p>
+        </header>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value" id="total-orch">0</div>
+                <div class="stat-label">Total Orchestrations</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="success-rate">0%</div>
+                <div class="stat-label">Success Rate</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="avg-cost">$0.00</div>
+                <div class="stat-label">Avg Cost</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="avg-consensus">0%</div>
+                <div class="stat-label">Avg Consensus</div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Active Orchestrations</h2>
+            <div id="active-orch-list">
+                <div class="orchestration-item">
+                    <span>No active orchestrations</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Recent Activity</h2>
+            <div id="activity-log">
+                <div class="log-entry">[System] Dashboard initialized</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // WebSocket connection
+        const ws = new WebSocket("ws://localhost:8765");
+        
+        ws.onopen = () => {
+            document.getElementById("ws-status").textContent = "WebSocket: Connected";
+            document.getElementById("ws-status").className = "websocket-status ws-connected";
+        };
+        
+        ws.onclose = () => {
+            document.getElementById("ws-status").textContent = "WebSocket: Disconnected";
+            document.getElementById("ws-status").className = "websocket-status ws-disconnected";
+        };
+        
+        ws.onmessage = (event) => {
+            const data = JSON.parse(event.data);
+            updateDashboard(data);
+        };
+        
+        function updateDashboard(data) {
+            if (data.type === "stats") {
+                document.getElementById("total-orch").textContent = data.total;
+                document.getElementById("success-rate").textContent = data.success_rate + "%";
+                document.getElementById("avg-cost").textContent = "$" + data.avg_cost.toFixed(2);
+                document.getElementById("avg-consensus").textContent = data.avg_consensus + "%";
+            }
+            
+            if (data.type === "activity") {
+                const log = document.getElementById("activity-log");
+                const entry = document.createElement("div");
+                entry.className = "log-entry";
+                entry.textContent = ;
+                log.insertBefore(entry, log.firstChild);
+                
+                // Keep only last 50 entries
+                while (log.children.length > 50) {
+                    log.removeChild(log.lastChild);
+                }
+            }
+        }
+    </script>
+</body>
+</html>
